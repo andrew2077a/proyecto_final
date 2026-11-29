@@ -1,5 +1,7 @@
 #include "nivel.h"
 #include "datos.h"
+#include <algorithm>
+#include <cmath>
 #include <stdexcept>
 
 Nivel::Nivel(ModoDificultad modo):dificultad(modo),rei(nullptr),tiempoTranscurrido(0),tiempoLimite(0){
@@ -79,21 +81,45 @@ void Nivel::agregarItem(Item* i){
 // Se registra el evento de daño comparando las vidas antes y despues,
 // y el de item cuando el item se desactiva al ser recogido.
 void Nivel::detectarColisiones(){
+    // Caja de daño de Rei; su caja de movimiento sigue sirviendo para el suelo y los bloques.
+    const bool soldado = rei->getTipoSprite() == TipoSprite::REI_SOLDADO;
+    const double margenRei = soldado ? (rei->estaAgachada() ? 26.0 : 15.0) : 8.0;
+    const double izquierdaRei = rei->getX() + margenRei;
+    const double derechaRei = rei->getX() + rei->getAncho() - margenRei;
+    const double arribaRei = rei->getY() + 3.0;
+    const double abajoRei = rei->getY() + rei->getAlto() - 2.0;
+
     for(auto i: entidades){
         if(i->estaViva() && i->colisionaCon(*rei)){
-            const auto* bala = dynamic_cast<const Proyectil*>(i);
-            if (bala && bala->getTipo() == TipoProyectil::RECTO &&
-                bala->getTipoSprite() == TipoSprite::PROYECTIL_MONSTRUO) {
-                const double anchoImpacto = 21.0;
-                const double izquierda =
-                    bala->getX() + (bala->getAncho() - anchoImpacto) / 2.0;
-                const double derecha = izquierda + anchoImpacto;
+            double anchoImpacto = 0.0;
+            double altoImpacto = 0.0;
+            switch(i->getTipoSprite()){
+            case TipoSprite::CAMION:
+                anchoImpacto = i->getAncho() - 24.0;
+                altoImpacto = i->getAlto() - 12.0;
+                break;
+            case TipoSprite::PROYECTIL_MONSTRUO:
+            case TipoSprite::ONDULATORIO:
+                // El núcleo redondo se dibuja centrado y su tamaño depende del alto.
+                anchoImpacto = altoImpacto = i->getAlto() * 0.60;
+                break;
+            case TipoSprite::PUA:
+                // La púa gira. Esta caja pequeña cubre su centro en cualquier dirección.
+                anchoImpacto = altoImpacto = i->getAlto() * 0.55;
+                break;
+            default:
+                break;
+            }
 
-                if (rei->getX() + rei->getAncho() <= izquierda ||
-                    rei->getX() >= derecha) {
+            if(anchoImpacto > 0.0){
+                const double izquierda = i->getX() + (i->getAncho() - anchoImpacto) / 2.0;
+                const double arriba = i->getY() + (i->getAlto() - altoImpacto) / 2.0;
+                if(derechaRei <= izquierda || izquierdaRei >= izquierda + anchoImpacto ||
+                   abajoRei <= arriba || arribaRei >= arriba + altoImpacto){
                     continue;
                 }
             }
+
             int vidaAntes=rei->getVidas();
             i->alTocarRei(*rei,comunes.danioBase);
             if(rei->getVidas()<vidaAntes){
@@ -103,6 +129,39 @@ void Nivel::detectarColisiones(){
     }
     for(auto i: obstaculos){
         if(i->estaViva() && i->colisionaCon(*rei)){
+            if(i->getTipoSprite() == TipoSprite::PUAS){
+                // Cada copia de puas.png tiene cinco puntas con alturas distintas.
+                constexpr double proporcionBaldosa = 484.0 / 398.0;
+                constexpr double centros[] = {0.125, 0.306, 0.496, 0.684, 0.872};
+                constexpr double alturas[] = {0.086, 0.330, 0.005, 0.277, 0.090};
+                const int repeticiones = std::max(1, static_cast<int>(
+                    std::lround(i->getAncho() / (i->getAlto() * proporcionBaldosa))));
+                const double anchoBaldosa = i->getAncho() / repeticiones;
+                const double base = i->getY() + i->getAlto() * 0.91;
+                const double fondoContacto = std::min(abajoRei, base);
+                bool tocaPua = false;
+                if(arribaRei < base){
+                    for(int baldosa = 0; baldosa < repeticiones && !tocaPua; ++baldosa){
+                        for(int punta = 0; punta < 5; ++punta){
+                            const double cima = i->getY() + alturas[punta] * i->getAlto();
+                            if(fondoContacto <= cima + 3.0){
+                                continue;
+                            }
+                            const double centro = i->getX() + (baldosa + centros[punta]) * anchoBaldosa;
+                            const double mitadAncho = anchoBaldosa * 0.08 *
+                                (fondoContacto - cima) / (base - cima);
+                            if(derechaRei > centro - mitadAncho && izquierdaRei < centro + mitadAncho){
+                                tocaPua = true;
+                                break;
+                            }
+                        }
+                    }
+                }
+                if(!tocaPua){
+                    continue;
+                }
+            }
+
             int vidaAntes=rei->getVidas();
             i->alTocarRei(*rei,comunes.danioBase);
             if(rei->getVidas()<vidaAntes){

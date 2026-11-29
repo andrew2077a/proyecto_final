@@ -6,7 +6,6 @@
 #include "nucleo/juego.h"
 #include "interfaz_grafica/vistaJuego.h"
 
-class QWidget;
 class QResizeEvent;
 class QKeyEvent;
 

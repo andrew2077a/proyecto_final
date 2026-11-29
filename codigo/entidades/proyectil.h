@@ -12,8 +12,7 @@ enum class TipoProyectil { RECTO, PARABOLICO, ONDULATORIO, ESTALLIDO, BOMBA };
 enum class Propietario { REI, ENEMIGO };
 
 
-class Proyectil : public Entidad
-{
+class Proyectil : public Entidad{
 private:
     TipoProyectil tipo;
     Propietario propietario;
