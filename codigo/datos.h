@@ -125,7 +125,7 @@ constexpr double ALTURA_APARICION_BOMBA = -200;
 }
 
 namespace Nivel2Normal {
-constexpr double TIEMPO_LIMITE = 80;
+constexpr double TIEMPO_LIMITE = 15;
 constexpr double INTERVALO_BOMBA = 5;
 constexpr int NUM_BOMBAS = 1;
 constexpr double RANGO_CAIDA_BOMBA = 300;
@@ -143,7 +143,7 @@ constexpr double ESPERA_PUAS = 1;
 }
 
 namespace Nivel2Dificil {
-constexpr double TIEMPO_LIMITE = 70;
+constexpr double TIEMPO_LIMITE = 15;
 constexpr double INTERVALO_BOMBA = 4;
 constexpr int NUM_BOMBAS = 2;
 constexpr double RANGO_CAIDA_BOMBA = 200;
@@ -176,14 +176,14 @@ constexpr double BATERIA_X_MIN = 300;
 constexpr double BATERIA_X_MAX = LIMITE_REI_DER - Tamanio::BATERIA_ANCHO;
 }
 namespace Nivel1Normal {
-constexpr int VIDA_MONSTRUO = 40;
+constexpr int VIDA_MONSTRUO = 45;
 constexpr double UMBRAL_FASE1 = 0.66;
 constexpr double UMBRAL_FASE2 = 0.33;
-constexpr double INTERVALO_PARABOLICO = 5;
-constexpr double INTERVALO_ONDULATORIO = 20;
+constexpr double INTERVALO_PARABOLICO = 4;
+constexpr double INTERVALO_ONDULATORIO = 15;
 constexpr double TIEMPO_CARGA = 1.0;
 constexpr int ATAQUES_COMBINADOS_MIN = 1;
-constexpr int ATAQUES_COMBINADOS_MAX = 1;
+constexpr int ATAQUES_COMBINADOS_MAX = 2;
 constexpr bool ATAQUES_DOBLES = false;
 constexpr bool ESCUDO_MONSTRUO = false;
 constexpr double UMBRAL_ESCUDO_1 = 0.75;

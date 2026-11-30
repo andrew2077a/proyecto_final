@@ -1,8 +1,3 @@
-# ===== REGLAS FÍSICAS CALIBRADAS (datos.h) =====
-# Salto máximo en Normal: ~302px | Salto máximo en Difícil: ~188px
-# Camión alto = 120px | Ancho camión = 240px | Y_camion sobre plataforma = Y_bloque - 120
-# Ningún bloque está puesto al azar: todos conectan saltos largos, rutas altas o sostienen camiones.
-
 # ===== TRAMO 1 (0-2300): Escalera de entrada y Corral Doble de Camiones =====
 BLOQUE 550 780 180 120
 BLOQUE 730 660 200 240

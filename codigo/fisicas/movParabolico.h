@@ -7,8 +7,8 @@
 // y en el disparo apuntado del monstruo.
 //   x = x0 + dirX * v0 * cos(theta) * t
 //   y = y0 - v0 * sen(theta) * t + g * t^2 / 2
-class MovParabolico : public Fisica
-{
+class MovParabolico : public Fisica{
+
 private:
     double v0;             // velocidad inicial
     double anguloGrados;
